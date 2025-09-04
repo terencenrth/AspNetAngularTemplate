@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.SpaProxy" Version="8.0.10" />
+		<PackageReference Include="Microsoft.AspNetCore.SpaServices.Extensions" Version="8.0.10" />
+		<PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+	</ItemGroup>
+
+	<!-- Build Angular on publish -->
+	<Target Name="BuildFrontend" AfterTargets="Publish">
+		<Message Text="Building Angular app..." Importance="high" />
+		<Exec WorkingDirectory="ClientApp" Command="npm ci" />
+		<Exec WorkingDirectory="ClientApp" Command="npm run build:prod" />
+		<RemoveDir Directories="$(PublishDir)\wwwroot" />
+		<MakeDir Directories="$(PublishDir)\wwwroot" />
+		<Copy SourceFiles="@(AngularBuiltFiles)" DestinationFolder="$(PublishDir)\wwwroot\%(RecursiveDir)">
+			<Output TaskParameter="CopiedFiles" ItemName="CopiedAngularFiles"/>
+		</Copy>
+	</Target>
+
+	<ItemGroup>
+		<!-- Matches angular.json outputPath -->
+		<AngularBuiltFiles Include="ClientApp\dist\webui\browser\**\*.*" />
+	</ItemGroup>
+</Project>
